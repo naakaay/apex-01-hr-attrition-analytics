@@ -1,0 +1,428 @@
+---
+title: "Project APEX | APEX-01: HR Attrition Analytics"
+author: "Naa Kowah Nimako"
+date: "`r Sys.Date()`"
+output:
+  pdf_document:
+    toc: true
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+# Project APEX
+
+## APEX-01: HR Attrition Analytics
+
+**Client:** Novaris Manufacturing Group
+
+**Consultant:** Naa Kowah Nimako
+
+---
+
+# 1. Executive Summary
+
+Employee attrition is one of the most significant workforce challenges facing organisations due to its impact on recruitment costs, productivity, employee morale, and organisational knowledge retention. This project analyses workforce data from Novaris Manufacturing Group to identify the primary drivers of employee attrition and provide evidence-based recommendations for improving employee retention.
+
+Using the IBM HR Analytics Employee Attrition dataset, exploratory data analysis was conducted in **R**, while **Power BI** was used to develop an executive dashboard for decision-makers. The analysis focuses on understanding how department, overtime, compensation, and employee tenure influence attrition.
+
+The findings from this project are intended to support the Chief Human Resources Officer (CHRO) in making data-driven workforce planning and retention decisions.
+
+---
+
+# 2. Business Problem
+
+Over the past 18 months, Novaris Manufacturing Group has experienced increasing employee turnover. Rising attrition has resulted in higher recruitment and onboarding costs, reduced productivity, and growing concerns about workforce stability.
+
+The Chief Human Resources Officer (CHRO) commissioned this analysis to better understand employee turnover and identify practical actions that could improve retention.
+
+This engagement seeks to answer the following business questions:
+
+- What are the key drivers of employee attrition?
+- Which employee groups are at the highest risk of leaving?
+- Does overtime influence employee attrition?
+- Does compensation influence employee attrition?
+- Does employee tenure influence attrition?
+- What actions should management prioritise to improve employee retention?
+
+---
+
+# 3. Project Objectives
+
+The objectives of this analysis are to:
+
+- Assess the quality and reliability of the HR dataset.
+- Explore patterns of employee attrition.
+- Identify employee groups with the highest risk of leaving.
+- Develop an executive Power BI dashboard to communicate findings.
+- Provide evidence-based recommendations to support workforce retention.
+
+---
+
+# 4. Dataset Overview
+
+**Dataset Source**
+
+IBM HR Analytics Employee Attrition Dataset (Kaggle)
+
+The dataset contains information for **1,470 employees** across **35 variables** covering workforce demographics, employment history, compensation, performance, job satisfaction, work-life balance, and employee attrition.
+
+Each row represents an individual employee, while each column represents a workforce characteristic that may influence employee turnover.
+
+---
+
+# 5. Methodology
+
+Rather than moving directly into dashboard development, this project followed a structured consulting analytics workflow to ensure that recommendations were based on reliable data and sound analysis.
+
+The project followed five stages:
+
+1. Business Understanding
+2. Data Preparation
+3. Exploratory Data Analysis (EDA)
+4. Business Insight Generation
+5. Dashboard Development and Recommendations
+
+This approach ensures that business decisions are supported by validated evidence rather than assumptions.
+
+# 6. Data Preparation
+
+Before conducting the analysis, the dataset was imported into R and prepared for exploration. To preserve the integrity of the original dataset, a working copy was created. Variable names were then standardised using the `janitor` package to improve readability and simplify coding throughout the project.
+
+## Load Packages
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(skimr)
+library(DataExplorer)
+```
+
+## Import Dataset
+
+```{r}
+hr_data <- read_csv("C:/Users/Naa Kowah/Desktop/PROJECT APEX/HR ANALYTICS/data.csv")
+
+hr_clean <- hr_data %>%
+  clean_names()
+```
+
+---
+
+# 7. Data Understanding
+
+Understanding the structure of the dataset is an essential first step in any analytics project. Before answering business questions, the data was explored to determine its size, variables, and overall structure.
+
+The following functions were used:
+
+- `dim()` to determine the number of rows and columns.
+- `names()` to display the variable names.
+- `glimpse()` to examine data types and sample values.
+
+```{r}
+dim(hr_data)
+
+names(hr_data)
+
+glimpse(hr_clean)
+```
+
+### Interpretation
+
+The dataset contains **1,470 employee records** across **35 variables**. These variables cover employee demographics, job characteristics, compensation, performance, work-life balance, and attrition status. Reviewing the structure confirmed that the dataset contains sufficient information to investigate the business questions relating to employee turnover.
+
+---
+
+# 8. Data Quality Assessment
+
+Before conducting exploratory analysis, the quality of the dataset was assessed to ensure that the findings would be based on reliable and complete information.
+
+The following checks were performed:
+
+- Summary statistics for all variables.
+- Missing value assessment.
+- Duplicate record assessment.
+
+```{r}
+summary(hr_data)
+
+colSums(is.na(hr_data))
+
+sum(duplicated(hr_data))
+```
+
+### Interpretation
+
+The data quality assessment identified **no missing values** and **no duplicate employee records**. Summary statistics indicated that the variables contained reasonable ranges and distributions with no obvious data quality issues requiring immediate correction.
+
+Based on these checks, the dataset was considered suitable for exploratory data analysis.
+
+---
+
+# 9. Exploratory Data Analysis
+
+The objective of the exploratory analysis was to identify patterns associated with employee attrition and answer the client's business questions. The analysis focused on overall attrition levels, departmental differences, overtime, compensation, and employee tenure.
+
+## 9.1 Overall Employee Attrition
+
+```{r}
+table(hr_clean$attrition)
+
+prop.table(table(hr_clean$attrition))
+```
+
+### Interpretation
+
+The analysis showed an overall employee attrition rate of **16.1%**, meaning that approximately one in every six employees left the organisation during the period analysed. While most employees remained with the organisation, this level of turnover represents a significant workforce challenge and justifies further investigation into its underlying causes.
+
+---
+
+## 9.2 Department Analysis
+
+The first business question was to determine whether employee attrition differed across departments. Understanding which business units experience the highest turnover enables management to prioritise targeted retention initiatives.
+
+```{r}
+table(hr_data$Department, hr_data$Attrition)
+```
+
+```{r}
+department_attrition_rate <- hr_data %>%
+  group_by(Department) %>%
+  summarise(
+    Total_Employees = n(),
+    Employees_Left = sum(Attrition == "Yes"),
+    Attrition_Rate = Employees_Left / Total_Employees * 100
+  )
+
+department_attrition_rate
+```
+
+### Interpretation
+
+Although Research & Development recorded the highest number of employees leaving because of its larger workforce, the **Sales department experienced the highest attrition rate**. This indicates that Sales employees were proportionally more likely to leave than employees in other departments.
+
+This finding suggests that retention initiatives should prioritise the Sales function while further investigating workload, performance expectations, career progression, and management practices within the department.
+
+---
+
+## 9.3 Overtime Analysis
+
+To determine whether workload contributes to employee turnover, attrition was analysed by overtime status.
+
+```{r}
+table(hr_data$OverTime, hr_data$Attrition)
+
+prop.table(table(hr_data$OverTime, hr_data$Attrition), margin = 1)
+```
+
+```{r}
+ggplot(hr_data, aes(x = OverTime, fill = Attrition)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Attrition by Overtime Status",
+    x = "Overtime",
+    y = "Proportion of Employees"
+  ) +
+  scale_y_continuous(labels = scales::percent)
+```
+
+### Interpretation
+
+Employees who worked overtime experienced an attrition rate of approximately **31%**, compared with approximately **10%** among employees who did not work overtime. Employees working overtime were therefore around **three times more likely** to leave the organisation.
+
+This finding suggests that excessive workload or poor work-life balance may be significant contributors to employee turnover.
+
+---
+
+## 9.4 Income Analysis
+
+To investigate whether compensation influences employee turnover, employees were grouped into income bands based on monthly income.
+
+```{r}
+hr_clean <- hr_clean %>%
+  mutate(
+    income_band = case_when(
+      monthly_income < 3000 ~ "Low",
+      monthly_income >= 3000 & monthly_income < 7000 ~ "Medium",
+      monthly_income >= 7000 ~ "High"
+    )
+  )
+```
+
+```{r}
+table(hr_clean$income_band, hr_clean$attrition)
+
+prop.table(table(hr_clean$income_band, hr_clean$attrition), margin = 1)
+```
+
+```{r}
+ggplot(hr_clean, aes(x = income_band, fill = attrition)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Attrition by Income Band",
+    x = "Income Band",
+    y = "Proportion of Employees"
+  ) +
+  scale_y_continuous(labels = scales::percent)
+```
+
+### Interpretation
+
+Employees in the **low-income band** experienced substantially higher attrition than employees in the medium- and high-income groups. This suggests that compensation may be an important factor influencing employee retention, particularly among lower-paid employees.
+
+Management should review salary competitiveness alongside career development opportunities before implementing broad organisation-wide pay increases.
+
+---
+
+## 9.5 Tenure Analysis
+
+Employee tenure was grouped into three categories to determine whether length of service influences attrition.
+
+```{r}
+hr_clean <- hr_clean %>%
+  mutate(
+    tenure_band = case_when(
+      years_at_company < 5 ~ "Low",
+      years_at_company >= 5 &
+        years_at_company < 10 ~ "Medium",
+      years_at_company >= 10 ~ "High"
+    )
+  )
+```
+
+```{r}
+table(hr_clean$tenure_band, hr_clean$attrition)
+
+prop.table(table(hr_clean$tenure_band, hr_clean$attrition), margin = 1)
+```
+
+```{r}
+ggplot(hr_clean, aes(x = tenure_band, fill = attrition)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Attrition by Tenure Band",
+    x = "Tenure Band",
+    y = "Proportion of Employees"
+  ) +
+  scale_y_continuous(labels = scales::percent)
+```
+
+### Interpretation
+
+Employees with **less than five years of service** experienced the highest attrition rate. This indicates that the greatest risk of employee turnover occurs during the early years of employment.
+
+Strengthening onboarding, career development, manager support, and employee engagement during this period could significantly improve long-term retention.
+
+---
+---
+
+# 10. Key Findings
+
+The exploratory data analysis identified four major factors associated with employee attrition at Novaris Manufacturing Group.
+
+## Finding 1: Overall Attrition
+
+The organisation experienced an overall attrition rate of **16.1%**, with **237 employees** leaving during the period analysed. While the majority of employees remained with the organisation, the level of employee turnover represents a significant workforce stability challenge and justifies targeted retention initiatives.
+
+---
+
+## Finding 2: Department
+
+The **Sales** department recorded the highest attrition rate among all business units. Although the Research & Development department experienced a larger number of employee exits due to its larger workforce, employees within Sales were proportionally more likely to leave the organisation.
+
+---
+
+## Finding 3: Overtime
+
+Employees who worked overtime experienced attrition rates approximately **three times higher** than employees who did not work overtime. This finding suggests that excessive workload may be an important contributor to employee turnover.
+
+---
+
+## Finding 4: Compensation
+
+Employees within the **low-income band** experienced substantially higher attrition than employees in medium- and high-income groups. This indicates that compensation may influence employee retention, particularly for lower-paid employees.
+
+---
+
+## Finding 5: Employee Tenure
+
+Employees with **less than five years of service** represented the highest-risk employee group. Attrition declined considerably as employee tenure increased, suggesting that retaining employees during their early years should be a strategic priority.
+
+---
+
+# 11. Business Recommendations
+
+Based on the findings of this analysis, the following recommendations are proposed for the Chief Human Resources Officer (CHRO).
+
+## Recommendation 1: Reduce Excessive Overtime
+
+Review staffing levels, workload allocation, and resource planning within departments where overtime is common. Reducing excessive overtime may improve employee wellbeing and lower turnover.
+
+---
+
+## Recommendation 2: Strengthen Early Employee Retention
+
+Develop structured onboarding programmes, mentoring initiatives, and career development opportunities during employees' first five years with the organisation to improve long-term retention.
+
+---
+
+## Recommendation 3: Review Compensation Strategy
+
+Evaluate salary competitiveness for lower-income employee groups and consider targeted retention initiatives such as career progression pathways, recognition programmes, or financial incentives where appropriate.
+
+---
+
+## Recommendation 4: Focus on High-Risk Departments
+
+Conduct department-level investigations within the Sales function to identify operational or managerial factors contributing to higher employee turnover.
+
+---
+
+## Recommendation 5: Develop a People Analytics Dashboard
+
+Implement an executive HR dashboard to monitor key workforce indicators such as attrition rate, overtime, employee tenure, and departmental turnover. Continuous monitoring will enable management to identify emerging risks and evaluate the effectiveness of retention initiatives.
+
+---
+
+# 12. Limitations
+
+This analysis has several limitations that should be considered when interpreting the findings.
+
+- The dataset represents historical employee information and may not reflect current workforce conditions.
+- The analysis identifies relationships between variables but does not establish causal relationships.
+- External factors such as labour market conditions, organisational culture, leadership style, and economic influences were not included within the dataset.
+- Income bands and tenure bands were created for analytical purposes and may differ from organisational classifications.
+
+Future analyses should incorporate additional employee engagement and organisational data to develop a more comprehensive understanding of employee turnover.
+
+---
+
+# 13. Conclusion
+
+This project demonstrated how exploratory data analysis can be used to answer strategic workforce questions and support evidence-based decision-making.
+
+The analysis identified several important factors associated with employee attrition, including overtime, compensation, department, and employee tenure. These findings provide management with a stronger understanding of workforce risks and highlight opportunities to improve employee retention through targeted interventions.
+
+Beyond answering the client's business questions, this project illustrates the value of combining data analysis with business understanding. Rather than relying on assumptions, organisations can use workforce data to prioritise actions that improve employee experience, reduce turnover costs, and support long-term organisational performance.
+
+---
+
+# References
+
+IBM HR Analytics Employee Attrition Dataset. Kaggle. Available at: https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset
+
+
+# Skills Demonstrated
+
+Throughout this project, the following analytical and business skills were applied:
+
+- Data cleaning and transformation using R
+- Exploratory Data Analysis (EDA)
+- Workforce analytics
+- Data visualisation using ggplot2
+- Business problem solving
+- Executive reporting
+- HR analytics and People Analytics
+- Data storytelling
+- Dashboard development using Power BI

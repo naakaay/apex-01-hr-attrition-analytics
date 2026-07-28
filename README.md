@@ -78,7 +78,7 @@ Based on the findings, the following recommendations were proposed:
 
 # Dashboard Preview
 ## Executive Dashboard
-
+![Executive Dashboard](executive_dashboard.png.png)
 
 
 # Skills Demonstrated

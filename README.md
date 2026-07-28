@@ -1,4 +1,4 @@
-This is my current readme: # Project APEX | APEX-01: HR Attrition Analytics
+# Project APEX | APEX-01: HR Attrition Analytics
 A consulting-style HR analytics project that investigates employee attrition using **R** for exploratory data analysis and **Power BI** for executive dashboard reporting.
 
 # Business Problem

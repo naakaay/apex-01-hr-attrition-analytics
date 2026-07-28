@@ -119,4 +119,4 @@ Through **Project APEX**, I am building a portfolio of consulting-style analytic
 
 ### Connect with me
 - LinkedIn: www.linkedin.com/in/naa-kowah-nimako-shrm-cp-611600b9
-If you found this project interesting, feel free to explore the repository or connect with me on LinkedIn. now lets work on the r repository from scratch
+If you found this project interesting, feel free to explore the repository or connect with me on LinkedIn. 

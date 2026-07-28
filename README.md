@@ -77,8 +77,9 @@ Based on the findings, the following recommendations were proposed:
 - Implement a People Analytics dashboard to monitor attrition trends and evaluate retention initiatives over time.
 
 # Dashboard Preview
+## Executive Dashboard
 
-*A screenshot of the Power BI dashboard will be added here.*
+
 
 # Skills Demonstrated
 This project demonstrates the following technical and business skills:
